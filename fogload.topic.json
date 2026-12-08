@@ -1,0 +1,13 @@
+{
+  "nn": "12",
+  "stem": "12-cksum-fail-quarantine-or-force",
+  "arms": [
+    "cksum_quarantine",
+    "cksum_force_keep"
+  ],
+  "labels": {
+    "cksum_quarantine": "隔离不得出",
+    "cksum_force_keep": "强收原文"
+  },
+  "fixture": "cksum"
+}
