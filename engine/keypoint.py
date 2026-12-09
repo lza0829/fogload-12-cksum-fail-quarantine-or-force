@@ -1,9 +1,14 @@
-"""关键点对读：动态出现的标志串是否覆盖期望集合。"""
+"""关键点对读：动态出现的标志串是否覆盖期望集合。
+
+裁决闸门同样作用于本视图：隔离臂下不会把校验失败正文的串带出；
+强收臂下关键点始终跟动态原文走（关键点来自独立 KEYPOINT 迹行）。
+"""
 
 from __future__ import annotations
 
 from engine.catalog import get_sample, load_expected
 from engine.dynamic_trace import run_dynamic
+from engine.policy_runtime import gate_view
 from engine.present import lines_of, table, view
 
 
@@ -36,5 +41,5 @@ def compare_keypoints(sample_id: str, dynamic: dict | None = None) -> dict:
         ),
         table_data=table(["关键点", "结果"], rows or [["（无）", "-"]]),
     )
-    out.update({"ok": ok, "sample_id": sample_id, "missing": missing, "got": got})
-    return out
+    out.update({"ok": ok, "sample_id": sample_id, "missing": missing, "got": got, "cksum": dyn.get("cksum")})
+    return gate_view(out)

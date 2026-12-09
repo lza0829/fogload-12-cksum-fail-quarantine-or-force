@@ -25,6 +25,13 @@ SAMPLES: List[Dict[str, Any]] = [
         "blurb": "关键口令与标志串被拆成两段延迟合并，静态扫字符串会落空。",
         "obfuscation": "分段延迟合并",
     },
+    {
+        "id": "ckbad",
+        "name": "碎雾样本（校验失败制造样）",
+        "binary": "sample_ckbad",
+        "blurb": "运行时拼出的正文被注入 1 位故障，过不了内嵌 CRC32；专门反复对拍隔离与强收两条裁决。",
+        "obfuscation": "逐字节异或 + 拼装故障注入",
+    },
 ]
 
 

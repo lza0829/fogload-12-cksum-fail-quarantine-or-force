@@ -274,3 +274,87 @@ th {
     border-bottom-color: var(--lime-deep);
   }
 }
+
+/* 校验命运横幅：隔离 / 强收 / 通过 必须把命运写明，不只靠绿勾 */
+.fate {
+  margin: 0.7rem 0 0.2rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  border-left-width: 4px;
+}
+
+.fate-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fate-word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: 0.01em;
+}
+
+.fate-chip {
+  font-size: 0.82rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: 0.92;
+}
+
+.fate-text {
+  margin: 0.45rem 0 0;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.fate-warn {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  color: #ffd9a8;
+  line-height: 1.6;
+  font-size: 0.92rem;
+}
+
+.fate-quarantine {
+  border-left-color: var(--danger);
+  background: rgba(255, 122, 110, 0.1);
+}
+.fate-quarantine .fate-word,
+.fate-quarantine .fate-chip {
+  color: var(--danger);
+}
+
+.fate-force {
+  border-left-color: #ffb454;
+  background: rgba(255, 180, 84, 0.1);
+}
+.fate-force .fate-word,
+.fate-force .fate-chip {
+  color: #ffb454;
+}
+
+.fate-ok {
+  border-left-color: var(--ok);
+  background: rgba(125, 255, 176, 0.08);
+}
+.fate-ok .fate-word,
+.fate-ok .fate-chip {
+  color: var(--ok);
+}
+
+.fate-plain .fate-word,
+.fate-plain .fate-chip {
+  color: var(--muted);
+}
+
+button.dial-current {
+  border-color: var(--lime-deep);
+  color: var(--lime);
+  box-shadow: 0 0 0 1px var(--lime-deep) inset;
+}

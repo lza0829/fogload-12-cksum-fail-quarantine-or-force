@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cksum.h"
+
 /* "BETA-TOKEN|" XOR 0x37 */
 static const unsigned char PART_A[] = {
     0x75, 0x72, 0x63, 0x76, 0x1a, 0x63, 0x78, 0x7c, 0x72, 0x79, 0x4b
@@ -78,6 +80,8 @@ int main(void) {
             }
         }
     }
+    /* 内嵌完整性校验：合并正文 "BETA-TOKEN|silver-gate-91" 的 CRC32=91d0180e */
+    fog_emit_cksum(merged, sizeof(PART_A) + sizeof(PART_B), 0x91d0180eu);
     puts("sample_beta:done");
     return 0;
 }

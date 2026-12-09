@@ -1,5 +1,9 @@
 {
   "payload_text": "FOGLOAD-ALPHA::harbor-clearance-protocol-v3",
   "keypoints": ["harbor-clearance", "protocol-v3"],
-  "stages": ["enter_main", "xor_decode", "after_decode"]
+  "stages": ["enter_main", "xor_decode", "after_decode"],
+  "integrity": {
+    "algo": "crc32",
+    "expect": "99feda50"
+  }
 }

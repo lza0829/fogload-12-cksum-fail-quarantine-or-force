@@ -48,3 +48,15 @@ def apply_to_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
     arm = read_dial().get("arm")
     mod = importlib.import_module(f"engine.policies.{arm}.handler")
     return mod.apply(out)
+
+
+def gate_view(view: dict[str, Any]) -> dict[str, Any]:
+    """引擎读面的统一软闸门。
+
+    裁决面未就绪（未选臂 / 模块未接线）时原样返回视图，保留各面自己的技术
+    ``ok`` 与既有浏览纪律；就绪时交给当前臂 handler 做校验命运裁决与改写。
+    """
+    ok, _reason = surface_ready()
+    if not ok:
+        return view
+    return apply_to_bundle(view)

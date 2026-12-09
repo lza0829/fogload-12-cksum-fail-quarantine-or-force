@@ -1,0 +1,12 @@
+{
+  "payload_text": "CKBAD-SEAL::integrity-drill-2026",
+  "payload_observed": "CKBAD-REAL::integrity-drill-2026",
+  "fault": "assemble 后正文下标 6 的 'S'(0x53) 被异或 0x01 改为 'R'(0x52)，导致内嵌 CRC32 失配",
+  "keypoints": ["ckbad-seal", "drill-key"],
+  "stages": ["enter_main", "assemble", "inject_fault", "cksum_verify"],
+  "integrity": {
+    "algo": "crc32",
+    "expect": "e53643a0",
+    "note": "expect 对应规范正文 CKBAD-SEAL::integrity-drill-2026；动态实际拼出的故障正文 crc=022be537"
+  }
+}

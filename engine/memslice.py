@@ -6,6 +6,7 @@ from pathlib import Path
 
 from engine.catalog import get_sample
 from engine.dynamic_trace import run_dynamic
+from engine.policy_runtime import gate_view
 from engine.present import lines_of, table, view
 
 
@@ -42,4 +43,7 @@ def slices_for(sample_id: str, dynamic: dict | None = None) -> dict:
     )
     out["sample_id"] = sample_id
     out["slice_count"] = len(rows)
-    return out
+    # 把完整性证据与原始动态正文带给闸门：隔离臂据此把命中故障正文的十六进制片扣留
+    out["cksum"] = dyn.get("cksum")
+    out["payload"] = dyn.get("payload") or ""
+    return gate_view(out)

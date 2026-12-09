@@ -25,6 +25,44 @@ const NAV = [
   ["/contrast", "失败对照"],
 ];
 
+function FateBanner({ data }) {
+  const fate = data?.fate;
+  if (!fate) return null;
+  const text = data?.fate_text || data?.fate_short || fate;
+  const cls =
+    fate === "quarantined" || fate === "unset_quarantined"
+      ? "fate fate-quarantine"
+      : fate === "force_kept"
+        ? "fate fate-force"
+        : fate === "cksum_ok"
+          ? "fate fate-ok"
+          : "fate fate-plain";
+  const chip =
+    data?.delivery_allowed === false
+      ? "交付态：正文已隔离 · 不出门"
+      : fate === "force_kept"
+        ? "交付态：强收动态原文 · 仅警告"
+        : fate === "cksum_ok"
+          ? "交付态：校验通过 · 照常"
+          : "交付态：按常规纪律";
+  return (
+    <div className={cls} role="status" aria-live="polite">
+      <div className="fate-head">
+        <span className="fate-word">{data?.fate_short || text}</span>
+        <span className="fate-chip">{chip}</span>
+      </div>
+      <p className="fate-text">{text}</p>
+      {Array.isArray(data?.warnings) && data.warnings.length > 0 && (
+        <ul className="fate-warn">
+          {data.warnings.map((w, i) => (
+            <li key={i}>{w}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function Board({ title, data, err, busy, onRefresh, extra }) {
   return (
     <section className="board">
@@ -44,6 +82,7 @@ function Board({ title, data, err, busy, onRefresh, extra }) {
           静态失败面成立
         </span>
       )}
+      <FateBanner data={data} />
       <h2 style={{ fontFamily: "var(--font-display)", margin: "0.6rem 0 0.4rem" }}>{data?.title || title}</h2>
       <p className="summary">{data?.summary || (busy ? "读取中…" : "暂无数据")}</p>
       {!!data?.lines?.length && (
@@ -133,7 +172,7 @@ function SamplePage({ endpoint, title }) {
 
 function DialPage() {
   const { data, err, busy, load } = useUi("/api/dial");
-  const arms = (data?.table?.rows || []).map((r) => r[0]);
+  const armRows = (data?.table?.rows || []).map((r) => ({ arm: r[0], label: r[1] || r[0], current: r[2] === "当前" }));
   async function pick(arm) {
     await api("/api/dial", { method: "POST", body: JSON.stringify({ arm }) });
     load();
@@ -147,9 +186,16 @@ function DialPage() {
       onRefresh={load}
       extra={
         <>
-          {arms.map((arm) => (
-            <button key={arm} type="button" disabled={busy} onClick={() => pick(arm)}>
-              选用 {arm}
+          {armRows.map(({ arm, label, current }) => (
+            <button
+              key={arm}
+              type="button"
+              disabled={busy}
+              className={current ? "dial-current" : ""}
+              onClick={() => pick(arm)}
+              title={`切换到 ${arm} 后，重新打开/刷新失败对照与荷载还原页即可看到交付态换边`}
+            >
+              选用 {label}（{arm}）{current ? "·当前" : ""}
             </button>
           ))}
           <button type="button" disabled={busy} onClick={() => pick(null)}>
@@ -221,6 +267,7 @@ function Shell({ children }) {
             <select id="sid" value={sampleId} onChange={(e) => setSampleId(e.target.value)}>
               <option value="alpha">晨雾样本</option>
               <option value="beta">夜雾样本</option>
+              <option value="ckbad">碎雾样本（校验失败）</option>
             </select>
           </div>
         </div>

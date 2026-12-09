@@ -1,9 +1,16 @@
-"""荷载还原：从动态迹拼出正文，并与期望对读。"""
+"""荷载还原：从动态迹拼出正文，并与期望对读。
+
+裁决盘选定后，还原视图会过当前臂的完整性闸门：
+- cksum 通过 / 无锚点：正常给出还原正文；
+- cksum 失败 + 隔离臂：正文串从视图与嵌套束中抹除，只留隔离失败态；
+- cksum 失败 + 强收臂：保留动态原文作为交付正文，附带警告与命运说明。
+"""
 
 from __future__ import annotations
 
 from engine.catalog import get_sample, load_expected
 from engine.dynamic_trace import run_dynamic
+from engine.policy_runtime import gate_view
 from engine.present import lines_of, table, view
 
 
@@ -37,4 +44,4 @@ def recover(sample_id: str, dynamic: dict | None = None) -> dict:
         ),
     )
     out.update({"ok": match, "sample_id": sample_id, "got": got, "want": want, "dynamic": dyn, "policy_applied": False, "active_arm": None})
-    return out
+    return gate_view(out)

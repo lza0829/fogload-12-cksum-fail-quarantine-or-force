@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import List
 
 from engine.catalog import binary_path, get_sample
+from engine.integrity import parse_cksum_line
 from engine.paths import RUNS_DIR
 from engine.present import lines_of, table, view
 
@@ -63,6 +64,7 @@ def run_dynamic(sample_id: str) -> dict:
     hex_rows = []
     payload = ""
     keypoints: List[str] = []
+    cksum_raw = None
     if trace_path.is_file():
         for line in trace_path.read_text(encoding="utf-8", errors="replace").splitlines():
             if line.startswith("EVENT "):
@@ -74,6 +76,16 @@ def run_dynamic(sample_id: str) -> dict:
                 payload = line[8:]
             elif line.startswith("KEYPOINT "):
                 keypoints.append(line[9:])
+            elif line.startswith("CKSUM "):
+                cksum_raw = parse_cksum_line(line[6:])
+
+    cksum_line = ""
+    if cksum_raw:
+        match_txt = {1: "通过", 0: "失败"}.get(cksum_raw.get("match"), "未知")
+        cksum_line = (
+            f"内嵌完整性校验（{cksum_raw.get('algo', 'crc32')}）：期望 {cksum_raw.get('expect')}，"
+            f"实算 {cksum_raw.get('got')}，判定{match_txt}"
+        )
 
     gdb_lines = _try_gdb_summary(binary, trace_path)
     ok = proc.returncode == 0 and bool(payload)
@@ -89,6 +101,7 @@ def run_dynamic(sample_id: str) -> dict:
             f"运行编号 {run_id}",
             f"标准输出：{(proc.stdout or '').strip() or '（空）'}",
             *gdb_lines,
+            cksum_line,
             f"关键点动态出现：{'、'.join(keypoints) if keypoints else '无'}",
         ),
         table_data=table(["阶段", "内存片十六进制摘录"], hex_rows or [["（无）", "-"]]),
@@ -102,6 +115,7 @@ def run_dynamic(sample_id: str) -> dict:
             "payload": payload,
             "keypoints": keypoints,
             "events": events,
+            "cksum": cksum_raw,
             "elapsed_ms": elapsed_ms,
         }
     )

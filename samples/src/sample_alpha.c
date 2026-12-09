@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cksum.h"
+
 /* "FOGLOAD-ALPHA::harbor-clearance-protocol-v3" XOR 0x5A */
 static const unsigned char ENC[] = {
     0x1c, 0x15, 0x1d, 0x16, 0x15, 0x1b, 0x1e, 0x77, 0x1b, 0x16, 0x0a, 0x12, 0x1b,
@@ -68,6 +70,8 @@ int main(void) {
     dump_trace("xor_decode", plain, ENC_LEN);
     dump_trace("after_decode", plain, ENC_LEN);
     dump_payload_and_keys(plain);
+    /* 内嵌完整性校验：期望 CRC32 对应规范正文 99feda50，实算应一致 */
+    fog_emit_cksum(plain, ENC_LEN, 0x99feda50u);
     puts("sample_alpha:done");
     return 0;
 }

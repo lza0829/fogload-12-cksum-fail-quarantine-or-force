@@ -22,7 +22,7 @@ from engine.paths import ROOT, SRC_DIR
 from engine.static_scan import scan_sample
 from harness.suite import run_suite
 from engine.dial_store import read_dial, write_dial, topic
-from engine.policy_runtime import surface_ready
+from engine.policy_runtime import surface_ready, gate_view
 
 app = FastAPI(title="雾载", version="0.1.0")
 app.add_middleware(
@@ -45,10 +45,23 @@ def ui_only(payload: dict) -> dict:
     # 合取报告纯文本
     if payload.get("report"):
         out["report"] = payload["report"]
-    # 仅放行少量布尔供角标，不放嵌套对象
-    for k in ("ok", "static_failed"):
-        if k in payload:
-            out[k] = bool(payload[k])
+    # 仅放行少量布尔/命运标量供角标与命运横幅，不放嵌套对象或正文包
+    for k in (
+        "ok",
+        "static_failed",
+        "fate",
+        "fate_short",
+        "fate_text",
+        "active_arm",
+        "arm_label",
+        "cksum_ok",
+        "delivery_allowed",
+        "policy_ready",
+    ):
+        if k in payload and payload[k] is not None:
+            out[k] = payload[k] if isinstance(payload[k], (str, bool, int, float)) else str(payload[k])
+    if isinstance(payload.get("warnings"), list):
+        out["warnings"] = [str(w) for w in payload["warnings"] if w][:10]
     return out
 
 
@@ -99,7 +112,7 @@ def api_dynamic(sample_id: str = Query("alpha")):
         get_sample(sample_id)
     except KeyError as exc:
         raise HTTPException(404, "样本不存在") from exc
-    return ui_only(run_dynamic(sample_id))
+    return ui_only(gate_view(run_dynamic(sample_id)))
 
 
 @app.get("/api/payload")
